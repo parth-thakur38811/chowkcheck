@@ -212,7 +212,10 @@ def show_video_results(stored, scene):
     title = "Wrong-way vehicles" if wrong["kind"] == "wrong-way" else "Wrong-side vehicles"
     share = f"{wrong['total'] / volume['total']:.1%} of vehicles counted" if volume["total"] else None
     cells[2].metric(title, wrong["total"], help=share)
-    cells[3].metric("Median speed", f"{speed['median']:.1f} km/h" if speed["count"] else "Not measured")
+    cells[3].metric("Median speed", f"{speed['median']:.1f} km/h" if speed["count"] else "Not measured",
+                    help=f"Measured for {speed['count']} of {volume['total']} vehicles counted")
+    for tip in results["line_tips"]:
+        st.warning(f"Line placement: {tip} Then analyse again.")
 
     picture, details = st.columns([3, 2], gap="large")
     if image is not None:
@@ -247,8 +250,10 @@ def show_video_results(stored, scene):
         if speed["over_limit"] is not None:
             rows.append(["Speeding (over the legal limit)", f"{speed['over_limit']} ({speed['over_limit_share']:.0%})"])
         first.table(pd.DataFrame(rows, columns=["Measure", "Value"]).astype(str))
-        first.caption(f"{results['speeds_excluded']} impossible readings were left out.")
         second.pyplot(report.speed_figure(results), clear_figure=True)
+        st.caption(results["coverage_note"])
+    elif results["scene"]["distance_m"]:
+        st.write("No speeds could be measured: " + results["coverage_note"])
     else:
         st.write("Not measured. Enter the distance between the two lines to measure speeds.")
 

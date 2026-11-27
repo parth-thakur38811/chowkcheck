@@ -72,6 +72,17 @@ def test_speed_summary_with_and_without_limit():
     assert crossings.summarise_speeds([], 30)["average"] is None
 
 
+def test_coverage_explains_vehicles_without_speeds():
+    rows = (moving(1, range(0, 101, 10))
+            + moving(2, range(0, 41, 10))
+            + path(3, [(50, y) for y in range(50, 101, 10)], start=1.0)
+            + path(4, [(50, y) for y in range(0, 61, 10)], start=2.4)
+            + path(5, [(50, y) for y in range(50, 101, 10)], start=0.0))
+    tracks = crossings.build_tracks(rows, LINE_A, LINE_B)
+    cover = crossings.coverage(tracks, duration_s=3.0)
+    assert cover == {"counted": 3, "both": 1, "lost": 1, "at_end": 1, "only_b": 1, "at_start": 1}
+
+
 def test_traffic_volume_bins_and_peak():
     tracks = {i: {"A": t} for i, t in enumerate([1, 2, 12, 13, 14, 25])}
     volume = crossings.traffic_volume(tracks, 30)

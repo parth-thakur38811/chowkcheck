@@ -31,6 +31,36 @@ def peak_label(volume, recorded_at=None):
     return f"{time_label(start, recorded_at)} to {time_label(end, recorded_at)}{suffix}"
 
 
+def speed_coverage_note(cover, measured, excluded):
+    if not cover["counted"]:
+        return "No vehicle crossed line A."
+    parts = [f"Speeds come from vehicles followed from line A to line B: {cover['both']} of the "
+             f"{cover['counted']} vehicles counted."]
+    reasons = []
+    if cover["lost"]:
+        reasons.append(f"{cover['lost']} lost on the way (too small, hidden or left the picture)")
+    if cover["at_end"]:
+        reasons.append(f"{cover['at_end']} still on screen when the video ended")
+    if reasons:
+        parts.append("The rest: " + "; ".join(reasons) + ".")
+    if excluded:
+        parts.append(f"{excluded} impossible readings were left out, so {measured} speeds are used.")
+    return " ".join(parts)
+
+
+def line_tips(cover):
+    tips = []
+    if cover["lost"] >= 2 and cover["lost"] / cover["counted"] >= 0.2:
+        tips.append(f"{cover['lost']} of {cover['counted']} vehicles were lost before reaching line B, so they have "
+                    "no speed. Move line B closer to line A, away from the far end of the road where vehicles "
+                    "look small or get hidden.")
+    seen = cover["counted"] + cover["only_b"]
+    if cover["only_b"] >= 2 and cover["only_b"] / seen >= 0.2:
+        tips.append(f"{cover['only_b']} vehicles crossed line B but never line A, so they were not counted. "
+                    "Move line A away from the edge of the picture, so vehicles are already visible when they cross it.")
+    return tips
+
+
 def vehicle_table(tracks, speeds, wrong):
     speed_by_id = {s["track_id"]: s["kmh"] for s in speeds}
     flagged = set(wrong["ids"])
@@ -84,6 +114,7 @@ def summarise_video(video, scene, source_name):
     else:
         speeds, excluded = [], 0
     speed_summary = crossings.summarise_speeds(speeds, settings.WHO_LIMIT_KMH, scene.speed_limit_kmh)
+    cover = crossings.coverage(tracks, video.duration)
     score = rating.rate(volume["total"], wrong["total"], speed_summary)
     advice = rating.suggestions(speed_summary, score["wrong_per_100"], wrong["kind"])
     image = None
@@ -97,6 +128,8 @@ def summarise_video(video, scene, source_name):
                "a_to_b_side": side, "a_to_b_side_inferred": inferred, "tracked_ids": len(tracks),
                "counts": counts, "volume": volume, "peak": peak_label(volume, scene.recorded_at),
                "wrong": wrong, "speeds": speeds, "speeds_excluded": excluded, "speed_summary": speed_summary,
+               "coverage": cover, "coverage_note": speed_coverage_note(cover, len(speeds), excluded),
+               "line_tips": line_tips(cover),
                "rating": score, "suggestions": advice, "vehicles": vehicle_table(tracks, speeds, wrong)}
     return results, image
 

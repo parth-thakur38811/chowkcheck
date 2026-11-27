@@ -96,6 +96,17 @@ def summarise_speeds(speeds, who_limit, legal_limit=None):
     return summary
 
 
+def coverage(tracks, duration_s, margin_s=0.5):
+    counted = [t for t in tracks.values() if t["A"] is not None]
+    unfinished = [t for t in counted if t["B"] is None]
+    at_end = sum(1 for t in unfinished if t["points"][-1][0] >= duration_s - margin_s)
+    only_b = [t for t in tracks.values() if t["A"] is None and t["B"] is not None]
+    at_start = sum(1 for t in only_b if t["points"][0][0] <= margin_s)
+    return {"counted": len(counted), "both": len(counted) - len(unfinished),
+            "lost": len(unfinished) - at_end, "at_end": at_end,
+            "only_b": len(only_b) - at_start, "at_start": at_start}
+
+
 def traffic_volume(tracks, duration_s):
     times = sorted(t["A"] for t in tracks.values() if t["A"] is not None)
     bin_s = 60 if duration_s >= 180 else 10

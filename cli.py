@@ -61,6 +61,9 @@ def print_video(results):
             print(f"Speeding (over the legal limit): {speed['over_limit']}")
     else:
         print("Speeds: not measured (give --distance)")
+    print(results["coverage_note"])
+    for tip in results["line_tips"]:
+        print(f"Line placement: {tip}")
     for item in results["suggestions"]:
         print(f"Suggestion: {item}")
 

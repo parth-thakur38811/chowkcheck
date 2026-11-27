@@ -241,12 +241,17 @@ def video_report(results, image):
                          f"{speed['over_limit']} ({speed['over_limit_share']:.0%})"])
         table(pdf, rows, (100, 80))
         chart(pdf, speed_figure(results))
-        paragraph(pdf, f"{results['speeds_excluded']} readings were left out as impossible (below "
-                       f"{settings.MIN_SPEED_KMH} or above {settings.MAX_SPEED_KMH} km/h), usually tracking mistakes. "
-                       f"WHO recommends 30 km/h where people walk among traffic; it is a recommendation, not the "
-                       f"legal limit, so only vehicles over the legal limit are called speeding.", 9)
+        paragraph(pdf, results["coverage_note"], 9)
+        paragraph(pdf, f"Impossible readings (below {settings.MIN_SPEED_KMH} or above {settings.MAX_SPEED_KMH} km/h) "
+                       f"are usually tracking mistakes and are left out. WHO recommends 30 km/h where people walk "
+                       f"among traffic; it is a recommendation, not the legal limit, so only vehicles over the legal "
+                       f"limit are called speeding.", 9)
+    elif scene["distance_m"]:
+        paragraph(pdf, "No speeds could be measured. " + results["coverage_note"])
     else:
         paragraph(pdf, "Speeds were not measured. Give the distance between line A and line B to measure them.")
+    if results["line_tips"]:
+        paragraph(pdf, "Line placement: " + " ".join(results["line_tips"]), 9)
 
     heading(pdf, "Suggested improvements")
     bullets(pdf, results["suggestions"])
