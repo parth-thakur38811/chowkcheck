@@ -106,9 +106,6 @@ Run the tests with `python -m pytest`.
 ## Credits
 
 Vehicle detection and tracking: [Ultralytics YOLO](https://docs.ultralytics.com/). Satellite imagery: Esri
-World Imagery. Speed guidance: WHO, *Streets for Life*. This codebase was written with the help of Claude,
-an AI assistant.
-
-## Licence
+World Imagery. Speed guidance: WHO, *Streets for Life*. 
 
 AGPL-3.0, the same licence as Ultralytics YOLO.
