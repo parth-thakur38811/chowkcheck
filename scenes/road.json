@@ -1,0 +1,11 @@
+{
+  "line_a": [[0, 300], [1280, 300]],
+  "line_b": [[0, 550], [1280, 550]],
+  "road_type": "one_way",
+  "centre_line": null,
+  "a_to_b_side": null,
+  "distance_m": null,
+  "distance_method": "unknown",
+  "speed_limit_kmh": null,
+  "recorded_at": null
+}
